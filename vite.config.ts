@@ -10,6 +10,7 @@ const META = 'tg-web-preview.meta.js';
 const CDN = `https://cdn.jsdelivr.net/gh/${REPO}@main/dist`;
 
 export default defineConfig({
+  define: { __TGPV_VERSION__: JSON.stringify(pkg.version) },
   build: {
     minify: false,
   },
@@ -17,12 +18,10 @@ export default defineConfig({
     monkey({
       entry: 'src/main.ts',
       userscript: {
-        name: 'TG Web Preview',
-        'name:zh-CN': 'Telegram Web 文件预览',
+        name: { '': 'TG Web Preview', 'zh-CN': 'Telegram Web 文件预览' },
         namespace: `https://github.com/${REPO}`,
         version: pkg.version,
-        description: 'Preview code, diff/patch, Markdown and text files right inside Telegram Web A.',
-        'description:zh-CN': '在 Telegram Web A 版里直接预览代码、diff/patch、Markdown 和文本文件。',
+        description: { '': 'Preview code, diff/patch, Markdown and text files right inside Telegram Web A.', 'zh-CN': '在 Telegram Web A 版里直接预览代码、diff/patch、Markdown 和文本文件。' },
         author: 'SimonTart',
         license: 'MIT',
         homepageURL: `https://github.com/${REPO}`,
