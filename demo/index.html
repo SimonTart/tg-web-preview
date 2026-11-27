@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" class="theme-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TG Web Preview Demo</title>
+  <style>
+    :root {
+      --color-primary: #3390ec; --color-primary-opacity: #50a2e91e; --color-primary-opacity-hover: #50a2e940;
+      --color-background: #fff; --color-background-secondary: #f4f4f5; --color-text: #000; --color-text-secondary: #707579;
+      --color-borders: #dadce0; --color-background-own: #e1ffc7; --color-accent-own: #4fae4e;
+    }
+    html.theme-dark {
+      --color-primary: #8774e1; --color-primary-opacity: #8378db1e; --color-primary-opacity-hover: #8378db40;
+      --color-background: #212121; --color-background-secondary: #0f0f0f; --color-text: #fff; --color-text-secondary: #aaa;
+      --color-borders: #303030; --color-background-own: #766ac8; --color-accent-own: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--color-background-secondary); color: var(--color-text); }
+    header { display: flex; gap: 8px; align-items: center; padding: 10px 16px; background: var(--color-background);
+      border-bottom: 1px solid var(--color-borders); position: sticky; top: 0; z-index: 1; flex-wrap: wrap; }
+    header h1 { font-size: 15px; margin: 0 12px 0 0; }
+    header button { border: 1px solid var(--color-borders); background: var(--color-background); color: var(--color-text);
+      border-radius: 8px; padding: 5px 10px; cursor: pointer; font: inherit; }
+    .MessageList { max-width: 560px; margin: 16px auto; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+    .Message { display: flex; }
+    .Message.own { justify-content: flex-end; }
+    .message-content { background: var(--color-background); border-radius: 12px; padding: 8px 10px; min-width: 280px; max-width: 420px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+    .own .message-content { background: var(--color-background-own); }
+    .File { display: flex; align-items: center; gap: 10px; }
+    .file-icon-container { position: relative; width: 48px; height: 48px; flex: none; cursor: pointer; }
+    .file-icon { width: 48px; height: 48px; border-radius: 8px; background: var(--color-primary); color: #fff; display: grid; place-items: end start; padding: 6px; }
+    .file-icon.orange { background: #e37b40; } .file-icon.red { background: #e15052; } .file-icon.green { background: #40a940; }
+    .file-ext { font-weight: 600; font-size: 12px; }
+    .file-progress { position: absolute; inset: 0; border-radius: 8px; background: rgba(0,0,0,.35); display: grid; place-items: center; color: #fff; font-size: 11px; }
+    .file-info { min-width: 0; flex: 1; }
+    .file-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-subtitle { color: var(--color-text-secondary); font-size: 13px; }
+    .text { margin-top: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TG Web Preview · 本地演示（模拟 Telegram Web A 的 DOM）</h1>
+    <button id="theme">切换深浅色</button>
+    <button id="diag">运行诊断</button>
+  </header>
+  <div class="MessageList" id="list"></div>
+  <script type="module" src="./demo.ts"></script>
+</body>
+</html>

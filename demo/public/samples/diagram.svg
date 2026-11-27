@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160" font-family="sans-serif" font-size="14">
+  <rect width="560" height="160" rx="12" fill="#eef4fb"/>
+  <g fill="#fff" stroke="#3390ec" stroke-width="2">
+    <rect x="24" y="52" width="140" height="56" rx="10"/>
+    <rect x="210" y="52" width="140" height="56" rx="10"/>
+    <rect x="396" y="52" width="140" height="56" rx="10"/>
+  </g>
+  <g fill="#1f2328" text-anchor="middle">
+    <text x="94" y="85">Telegram 下载</text>
+    <text x="280" y="85">捕获 Blob</text>
+    <text x="466" y="85">渲染预览</text>
+  </g>
+  <g stroke="#3390ec" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M166 80h40"/><path d="M352 80h40"/>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#3390ec"/></marker></defs>
+</svg>

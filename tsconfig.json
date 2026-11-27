@@ -14,5 +14,6 @@
     "types": ["vite/client", "node"],
     "paths": { "$": ["./node_modules/vite-plugin-monkey/dist/client"] }
   },
-  "include": ["src", "demo", "tests", "vite.config.ts", "vite.demo.config.ts", "vitest.config.ts"]
+  "include": ["src", "demo", "tests", "vite.config.ts", "vite.demo.config.ts", "vitest.config.ts"],
+  "exclude": ["demo/public", "node_modules", "dist", "demo-dist"]
 }

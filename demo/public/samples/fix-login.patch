@@ -1,0 +1,114 @@
+From 3f5c2a1d9e8b7c6a5f4e3d2c1b0a99887766aabb Mon Sep 17 00:00:00 2001
+From: Demo Dev <dev@example.com>
+Date: Tue, 26 Nov 2026 10:24:00 +0800
+Subject: [PATCH] auth: fix redirect loop after token refresh
+
+When the access token expired during navigation, the router kept
+redirecting between /login and /home. Refresh the token first and
+only then decide where to go.
+
+Also renames the old helper and adds a changelog entry.
+---
+ src/auth/session.ts           | 31 +++++++++++++++++++------------
+ src/utils/{url.js => url.ts}  |  4 ++--
+ CHANGELOG.md                  |  6 ++++++
+ assets/logo.png               | Bin 1024 -> 2048 bytes
+ scripts/deploy.sh             |  0
+ 5 files changed, 27 insertions(+), 14 deletions(-)
+
+diff --git a/src/auth/session.ts b/src/auth/session.ts
+index 83db48f..bf269f4 100644
+--- a/src/auth/session.ts
++++ b/src/auth/session.ts
+@@ -1,18 +1,21 @@
+ import { api } from '../api';
+-import { buildUrl } from '../utils/url.js';
++import { buildUrl } from '../utils/url';
+ 
+ /**
+  * Keeps the user session alive.
+- * TODO: handle refresh failures
++ * Refresh failures log the user out instead of looping.
+  */
+ export class Session {
+-  private token: string | null = null;
++  private token: string | null = null;
++  private refreshing?: Promise<string>;
+ 
+   constructor(private readonly storage: Storage) {
+     this.token = storage.getItem('token');
+   }
+ 
+-  isLoggedIn() {
+-    return this.token != null;
++  isLoggedIn(): boolean {
++    return this.token !== null && !this.isExpired();
+   }
+ 
+   logout() {
+@@ -42,20 +45,24 @@ export class Session {
+     return payload.exp * 1000 < Date.now();
+   }
+ 
+-  async ensureFresh(): Promise<void> {
+-    if (this.isExpired()) {
+-      const res = await api.post('/auth/refresh', { token: this.token });
+-      this.token = res.token;
+-      this.storage.setItem('token', res.token);
+-    }
++  async ensureFresh(): Promise<string | null> {
++    if (!this.isExpired()) return this.token;
++    // share one in-flight refresh between concurrent callers
++    this.refreshing ??= api
++      .post<{ token: string }>('/auth/refresh', { token: this.token })
++      .then((res) => res.token)
++      .finally(() => (this.refreshing = undefined));
++    try {
++      this.token = await this.refreshing;
++      this.storage.setItem('token', this.token);
++    } catch {
++      this.logout();
++    }
++    return this.token;
+   }
+ 
+   redirectTarget(path: string) {
+-    return this.isLoggedIn() ? path : buildUrl('/login', { next: path });
++    return this.isLoggedIn() ? path : buildUrl('/login', { next: path, reason: 'expired' });
+   }
+ }
+diff --git a/src/utils/url.js b/src/utils/url.ts
+similarity index 82%
+rename from src/utils/url.js
+rename to src/utils/url.ts
+index 1111111..2222222 100644
+--- a/src/utils/url.js
++++ b/src/utils/url.ts
+@@ -1,5 +1,5 @@
+-export function buildUrl(path, params) {
+-  const q = new URLSearchParams(params);
++export function buildUrl(path: string, params: Record<string, string>): string {
++  const q = new URLSearchParams(params);
+   const s = q.toString();
+   return s ? `${path}?${s}` : path;
+ }
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1,6 @@
++# 更新日志
++
++## 1.4.2
++
++- 修复：令牌刷新后在 /login 与 /home 之间无限跳转的问题
++- 将 `url.js` 迁移为 TypeScript
+diff --git a/assets/logo.png b/assets/logo.png
+index 5555555..6666666 100644
+Binary files a/assets/logo.png and b/assets/logo.png differ
+diff --git a/scripts/deploy.sh b/scripts/deploy.sh
+old mode 100644
+new mode 100755
+-- 
+2.47.0
