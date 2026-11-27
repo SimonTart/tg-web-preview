@@ -2,7 +2,7 @@
 // @name               TG Web Preview
 // @name:zh-CN         Telegram Web 文件预览
 // @namespace          https://github.com/SimonTart/tg-web-preview
-// @version            0.1.0
+// @version            0.1.1
 // @author             SimonTart
 // @description        Preview code, diff/patch, Markdown and text files right inside Telegram Web A.
 // @description:zh-CN  在 Telegram Web A 版里直接预览代码、diff/patch、Markdown 和文本文件。

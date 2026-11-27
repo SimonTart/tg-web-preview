@@ -31,7 +31,7 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, html?: s
 
 /**
  * The preview drawer: a Shadow DOM host fixed over the page with a mask and a
- * right-hand drawer. One instance is reused for every preview.
+ * full-screen panel. One instance is reused for every preview.
  */
 export class Overlay {
   readonly host: HTMLElement;
@@ -44,7 +44,6 @@ export class Overlay {
   private toolsEl: HTMLElement;
   private footEl: HTMLElement;
   private toastEl: HTMLElement;
-  private fullBtn: HTMLButtonElement;
   private cleanups: Array<() => void> = [];
   private onCloseCb?: () => void;
   private lastFocus: Element | null = null;
@@ -76,9 +75,8 @@ export class Overlay {
     title.append(this.nameEl, this.metaEl);
     this.toolsEl = h('div', 'tools');
     const fixed = h('div', 'tools');
-    this.fullBtn = this.iconButton('expand', '全屏 (F)', () => this.toggleFull());
     const closeBtn = this.iconButton('close', '关闭 (Esc)', () => this.close());
-    fixed.append(this.fullBtn, closeBtn);
+    fixed.append(closeBtn);
     head.append(this.iconEl, title, this.toolsEl, fixed);
 
     this.body = h('div', 'body');
@@ -105,9 +103,7 @@ export class Overlay {
   private onKey(e: KeyboardEvent) {
     const t = e.composedPath()[0] as HTMLElement | undefined;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-    if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      this.toggleFull();
-    } else if (e.key === 'Tab') {
+    if (e.key === 'Tab') {
       // simple focus trap
       const focusables = Array.from(this.drawer.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex="0"]'))
         .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
@@ -186,7 +182,6 @@ export class Overlay {
       this.resetContent();
       this.host.style.display = 'none';
       this.host.setAttribute('aria-hidden', 'true');
-      this.drawer.classList.remove('full');
     };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) done();
@@ -194,11 +189,6 @@ export class Overlay {
     if (this.lastFocus instanceof HTMLElement && this.lastFocus.isConnected) this.lastFocus.focus({ preventScroll: true });
   }
 
-  toggleFull(): void {
-    const full = this.drawer.classList.toggle('full');
-    this.fullBtn.innerHTML = full ? ICONS.shrink : ICONS.expand;
-    this.fullBtn.title = full ? '退出全屏 (F)' : '全屏 (F)';
-  }
 
   /** Register a cleanup that runs when content is replaced or the drawer closes. */
   onCleanup(fn: () => void): void {

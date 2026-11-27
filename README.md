@@ -2,7 +2,7 @@
 
 在 [Telegram Web A 版](https://web.telegram.org/a/) 里直接预览聊天中的文件：代码高亮、GitHub 风格的 diff/patch、Markdown 渲染、纯文本，不用先下载到本地再打开。
 
-- 每个文件消息旁会出现一个「预览」按钮，点击后在页面右侧抽屉中打开，不开新标签页
+- 每个文件消息旁会出现一个「预览」按钮，点击后在当前页面以全屏方式打开，不开新标签页
 - **Diff / Patch**：默认左右对照（可切换统一视图），行号、增删高亮、行内词级差异、文件头（重命名 / 新增 / 删除 / 权限变更 / 二进制）、文件列表、单个 hunk 折叠展开、`git format-patch` 提交信息卡片
 - **Markdown**：GFM（表格、任务列表、删除线、自动链接）、代码块高亮和复制、标题锚点跳转；外链图片自动加载；所有 HTML 都经 DOMPurify 清理，不执行任何脚本
 - **代码**：约 40 种常见语言高亮（highlight.js），按扩展名识别
@@ -18,7 +18,7 @@
 2. 打开扩展管理页（`chrome://extensions`），打开右上角的「开发者模式」。Chrome 138 以后的版本还需要在 Tampermonkey 的「详细信息」里打开「允许运行用户脚本」（Allow User Scripts）。不打开的话 Tampermonkey 无法运行任何脚本。
 3. 点击下面的安装链接，Tampermonkey 会弹出安装页面，点「安装」：
 
-   **https://cdn.jsdelivr.net/gh/SimonTart/tg-web-preview@v0.1.0/dist/tg-web-preview.user.js**
+   **https://cdn.jsdelivr.net/gh/SimonTart/tg-web-preview@v0.1.1/dist/tg-web-preview.user.js**
 
 4. 打开或刷新 https://web.telegram.org/a/ 。
 
@@ -29,11 +29,11 @@
 ## 使用
 
 - 打开任意包含文件的聊天，文件大小那一行末尾会出现「👁 预览」小按钮。
-- 点击后右侧抽屉打开。如果文件还没下载，脚本会让 Telegram 自己下载它（与你点文件图标效果相同），并显示进度。下载完成后，这次「保存到磁盘」会被拦截，内容直接显示在预览里，不会弹出另存为。
+- 点击后全屏预览打开。如果文件还没下载，脚本会让 Telegram 自己下载它（与你点文件图标效果相同），并显示进度。下载完成后，这次「保存到磁盘」会被拦截，内容直接显示在预览里，不会弹出另存为。
 - 工具栏：
   - Diff：`差异 / 源文件` 切换，`左右对照 / 统一` 切换（会被记住），自动换行开关
   - Markdown：`渲染 / 源码` 切换
-  - 通用：复制全文、保存原文件、全屏（快捷键 `F`）、关闭（`Esc`）
+  - 通用：复制全文、保存原文件、关闭（`Esc`）
 - 点击 diff 里蓝色的 `@@ … @@` 行可以折叠或展开这个 hunk；文件头左侧的箭头可以折叠整个文件；顶部有「全部折叠 / 全部展开」。
 - Tampermonkey 菜单里还有两个命令：
   - **预览本地文件…**：选择本机文件直接预览
@@ -46,7 +46,7 @@
 - **取文件方式依赖 Telegram 的下载流程**：脚本 hook 了页面里的 `HTMLAnchorElement.prototype.click` 和 `window.open`。只有文件名与正在预览的文件一致的那次下载会被拦截，其他下载照常进行。这要求脚本运行在页面上下文（脚本已声明 `@sandbox JavaScript` 和 `unsafeWindow`）。如果拦截失败，预览窗口会提示你手动下载后，选择或拖入本地文件。
 - 部分文件（`.html`、`.svg`、`.xml` 等）在 Telegram 中下载前会弹出「可能泄露 IP」的确认框。需要你在 45 秒内点确认，否则预览会提示超时，可以点「重试」。
 - 以图片或视频形式发送的文件，Telegram 会用自带查看器打开，不会走下载流程。这类文件本来就是二进制，脚本也只会提示不支持预览。
-- 预览期间如果关闭抽屉，脚本会尝试取消 Telegram 的下载。之后 60 秒内同名文件的「保存」会被忽略，避免突然弹出另存为。
+- 预览期间如果关闭预览，脚本会尝试取消 Telegram 的下载。之后 60 秒内同名文件的「保存」会被忽略，避免突然弹出另存为。
 - Markdown 外链图片通过 `GM_xmlhttpRequest` 获取（Telegram 的 CSP 禁止页面直接加载外部图片）。**这会让图片所在的服务器看到你的 IP**。相对路径的图片无法解析，会显示占位。
 - 超过 3 MB 的 Markdown 默认先显示源码；超过 4000 行的文本使用虚拟滚动（此时不支持自动换行）；单个文件改动超过 3000 行的 diff 需要点击「加载差异」；超过 300 KB 的 diff 文件、超过 512 KB 的代码文件不做语法高亮。
 - 无法像 GitHub 那样展开 hunk 之间未改动的上下文（patch 里本来就没有这些内容）。
@@ -130,7 +130,7 @@ src/
   fetch/telegram.ts     借用 Telegram 下载流程获取文件内容
   core/                 纯逻辑：文件类型、解码、diff 解析、高亮、Markdown 清理
   render/               diff / Markdown / 代码视图
-  ui/                   Shadow DOM 抽屉、主题、样式
+  ui/                   Shadow DOM 全屏预览、主题、样式
 demo/                   独立演示页和样例文件
 tests/                  vitest 单元测试
 ```
