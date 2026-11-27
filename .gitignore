@@ -1,0 +1,7 @@
+node_modules/
+demo-dist/
+*.log
+.DS_Store
+.vite/
+coverage/
+# dist/ is committed on purpose: jsDelivr serves dist/*.user.js
